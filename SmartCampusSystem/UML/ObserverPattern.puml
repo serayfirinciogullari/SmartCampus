@@ -1,0 +1,74 @@
+@startuml ObserverPattern
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title Observer Pattern — Rol Diyagramı
+
+package "Subject (Yayıncı)" #FFDDEE {
+    interface IAnnouncementPublisher <<Subject Interface>> {
+        +Subscribe(observer: IUserObserver) : void
+        +Unsubscribe(observer: IUserObserver) : void
+        +Notify(announcement: IAnnouncement) : void
+    }
+
+    class AnnouncementPublisher <<ConcreteSubject>> {
+        -{field} _observers : List<IUserObserver>
+        +Subscribe(observer: IUserObserver) : void
+        +Unsubscribe(observer: IUserObserver) : void
+        +Notify(announcement: IAnnouncement) : void
+    }
+}
+
+package "Observer (Gözlemci)" #DDEEFF {
+    interface IUserObserver <<Observer Interface>> {
+        +UserId : string
+        +NotificationChannel : string
+        +Update(announcement: IAnnouncement) : void
+    }
+
+    class Student <<ConcreteObserver>> {
+        +Update(announcement: IAnnouncement) : void
+    }
+
+    class Teacher <<ConcreteObserver>> {
+        +Update(announcement: IAnnouncement) : void
+    }
+}
+
+package "Notification (Tetikleyici)" #EEFFDD {
+    interface IAnnouncement {
+        +Title : string
+        +Type : string
+        +GetSummary() : string
+    }
+}
+
+' Relationships
+AnnouncementPublisher ..|> IAnnouncementPublisher
+Student  ..|> IUserObserver
+Teacher  ..|> IUserObserver
+AnnouncementPublisher "1" o-- "*" IUserObserver : "_observers"
+AnnouncementPublisher ..> IAnnouncement : Notify() ile iletir
+
+note right of AnnouncementPublisher
+  Notify() döngüsü:
+  foreach (var obs in _observers)
+    obs.Update(announcement);
+
+  Publisher, Observer'ların somut tipini bilmez.
+  Sadece IUserObserver.Update() çağrılır.
+end note
+
+note bottom of Student
+  ConcreteObserver A:
+  Update() → Öğrenci formatında
+  duyuruyu konsola yazar.
+end note
+
+note bottom of Teacher
+  ConcreteObserver B:
+  Update() → Öğretim üyesi
+  formatında duyuruyu yazar.
+end note
+
+@enduml

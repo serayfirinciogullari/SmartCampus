@@ -1,0 +1,270 @@
+@startuml ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam packageFontSize 13
+skinparam ArrowColor #444444
+skinparam ClassBorderColor #444444
+skinparam PackageBorderColor #888888
+
+title Akıllı Kampüs Duyuru Sistemi — Tam Sınıf Diyagramı
+
+' ══════════════════════════════════════════════════════════
+'  DOMAIN LAYER — Interfaces
+' ══════════════════════════════════════════════════════════
+package "Domain.Interfaces" #FFEEBB {
+
+    interface IAnnouncement {
+        +Title : string
+        +Content : string
+        +Type : string
+        +PublishedAt : DateTime
+        +GetSummary() : string
+    }
+
+    interface IUserObserver {
+        +UserId : string
+        +Name : string
+        +NotificationChannel : string
+        +Update(announcement: IAnnouncement) : void
+    }
+
+    interface INotification {
+        +NotificationType : string
+        +Send(recipient: string, message: string) : void
+    }
+
+    interface IAnnouncementPublisher {
+        +Subscribe(observer: IUserObserver) : void
+        +Unsubscribe(observer: IUserObserver) : void
+        +Notify(announcement: IAnnouncement) : void
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  DOMAIN LAYER — Entities
+' ══════════════════════════════════════════════════════════
+package "Domain.Entities" #DDEEFF {
+
+    abstract class User {
+        +UserId : string
+        +Name : string
+        +Email : string
+        +Phone : string
+        +NotificationChannel : string
+        +SetNotificationChannel(channel: string) : void
+        +{abstract} Update(announcement: IAnnouncement) : void
+    }
+
+    class Student {
+        +StudentNumber : string
+        +Department : string
+        +Update(announcement: IAnnouncement) : void
+    }
+
+    class Teacher {
+        +Title : string
+        +Faculty : string
+        +Update(announcement: IAnnouncement) : void
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  DOMAIN LAYER — Models (Announcements)
+' ══════════════════════════════════════════════════════════
+package "Domain.Models" #EEFFDD {
+
+    abstract class BaseAnnouncement {
+        +Title : string
+        +Content : string
+        +PublishedAt : DateTime
+        +PublishedBy : string
+        +{abstract} Type : string
+        +GetSummary() : string
+    }
+
+    class ExamAnnouncement {
+        +Type : string = "SINAV"
+        +ExamDate : DateTime
+        +Location : string
+        +CourseName : string
+        +GetSummary() : string
+    }
+
+    class EventAnnouncement {
+        +Type : string = "ETKİNLİK"
+        +EventDate : DateTime
+        +Venue : string
+        +Organizer : string
+        +GetSummary() : string
+    }
+
+    class FoodMenuAnnouncement {
+        +Type : string = "YEMEK MENÜSÜ"
+        +MenuDate : string
+        +MenuItems : List<string>
+        +GetSummary() : string
+    }
+
+    class LibraryAnnouncement {
+        +Type : string = "KÜTÜPHANe"
+        +Category : string
+        +LibraryName : string
+        +GetSummary() : string
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  DOMAIN LAYER — Observer
+' ══════════════════════════════════════════════════════════
+package "Domain.Observer" #FFDDEE {
+
+    class AnnouncementPublisher {
+        -{field} _observers : List<IUserObserver>
+        +SubscriberCount : int
+        +Subscribe(observer: IUserObserver) : void
+        +Unsubscribe(observer: IUserObserver) : void
+        +Notify(announcement: IAnnouncement) : void
+        +GetSubscribers() : IReadOnlyList<IUserObserver>
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  DOMAIN LAYER — Factory
+' ══════════════════════════════════════════════════════════
+package "Domain.Factory" #EEDDFF {
+
+    class AnnouncementFactory <<static>> {
+        +{static} Create(type: AnnouncementType, params: AnnouncementParameters) : IAnnouncement
+    }
+
+    class NotificationFactory <<static>> {
+        +{static} Create(channel: string) : INotification
+    }
+
+    class AnnouncementParameters {
+        +Title : string
+        +Content : string
+        +PublishedBy : string
+        +ExamDate : DateTime?
+        +Location : string?
+        +CourseName : string?
+        +EventDate : DateTime?
+        +Venue : string?
+        +Organizer : string?
+        +MenuDate : string?
+        +MenuItems : List<string>?
+        +LibraryCategory : string?
+        +LibraryName : string?
+    }
+
+    enum AnnouncementType {
+        Exam
+        Event
+        FoodMenu
+        Library
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  APPLICATION LAYER
+' ══════════════════════════════════════════════════════════
+package "Application.Services" #FFFFD0 {
+
+    class AnnouncementService {
+        -{field} _publisher : AnnouncementPublisher
+        -{field} _notificationService : NotificationService
+        -{field} _history : List<IAnnouncement>
+        +SubscriberCount : int
+        +RegisterUser(user: IUserObserver) : void
+        +UnregisterUser(user: IUserObserver) : void
+        +CreateAndPublish(type: AnnouncementType, params: AnnouncementParameters) : IAnnouncement
+        +GetHistory() : IReadOnlyList<IAnnouncement>
+    }
+
+    class NotificationService {
+        +SendToSubscribers(subscribers: IReadOnlyList<IUserObserver>, announcement: IAnnouncement) : void
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  INFRASTRUCTURE LAYER
+' ══════════════════════════════════════════════════════════
+package "Infrastructure.Logging" #FFE0E0 {
+
+    class AppLogger <<singleton>> {
+        -{static} _instance : Lazy<AppLogger>
+        -{field} _logs : List<LogEntry>
+        +{static} Instance : AppLogger
+        +Log(message: string) : void
+        +PrintAllLogs() : void
+        +GetLogs() : IReadOnlyList<LogEntry>
+    }
+
+    class LogEntry <<record>> {
+        +Timestamp : DateTime
+        +Message : string
+    }
+}
+
+package "Infrastructure.Notifications" #E0FFE0 {
+
+    class EmailNotification {
+        +NotificationType : string = "EMAIL"
+        +Send(recipient: string, message: string) : void
+    }
+
+    class SMSNotification {
+        +NotificationType : string = "SMS"
+        +Send(recipient: string, message: string) : void
+    }
+
+    class PushNotification {
+        +NotificationType : string = "PUSH"
+        +Send(recipient: string, message: string) : void
+    }
+}
+
+' ══════════════════════════════════════════════════════════
+'  RELATIONSHIPS
+' ══════════════════════════════════════════════════════════
+
+' Interface implementations
+User            ..|>  IUserObserver
+BaseAnnouncement ..|> IAnnouncement
+AnnouncementPublisher ..|> IAnnouncementPublisher
+EmailNotification ..|> INotification
+SMSNotification   ..|> INotification
+PushNotification  ..|> INotification
+
+' Inheritance
+Student   --|> User
+Teacher   --|> User
+ExamAnnouncement    --|> BaseAnnouncement
+EventAnnouncement   --|> BaseAnnouncement
+FoodMenuAnnouncement --|> BaseAnnouncement
+LibraryAnnouncement  --|> BaseAnnouncement
+
+' Observer
+AnnouncementPublisher o-- IUserObserver : "_observers"
+
+' Factory
+AnnouncementFactory ..> ExamAnnouncement      : creates
+AnnouncementFactory ..> EventAnnouncement     : creates
+AnnouncementFactory ..> FoodMenuAnnouncement  : creates
+AnnouncementFactory ..> LibraryAnnouncement   : creates
+AnnouncementFactory ..> AnnouncementParameters : uses
+AnnouncementFactory ..> AnnouncementType      : uses
+NotificationFactory ..> EmailNotification  : creates
+NotificationFactory ..> SMSNotification    : creates
+NotificationFactory ..> PushNotification   : creates
+
+' Application
+AnnouncementService --> AnnouncementPublisher
+AnnouncementService --> NotificationService
+AnnouncementService ..> AnnouncementFactory   : uses
+NotificationService ..> NotificationFactory   : uses
+
+' Singleton
+AppLogger --> LogEntry : contains
+
+@enduml

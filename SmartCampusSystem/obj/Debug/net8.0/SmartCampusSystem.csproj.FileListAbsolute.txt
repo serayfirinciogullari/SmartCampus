@@ -1,0 +1,14 @@
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\bin\Debug\net8.0\SmartCampusSystem.exe
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\bin\Debug\net8.0\SmartCampusSystem.deps.json
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\bin\Debug\net8.0\SmartCampusSystem.runtimeconfig.json
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\bin\Debug\net8.0\SmartCampusSystem.dll
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\bin\Debug\net8.0\SmartCampusSystem.pdb
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.AssemblyInfoInputs.cache
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.AssemblyInfo.cs
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.csproj.CoreCompileInputs.cache
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.dll
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\refint\SmartCampusSystem.dll
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.pdb
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\SmartCampusSystem.genruntimeconfig.cache
+C:\Users\seray\OneDrive\Masaüstü\SmartCampus\SmartCampusSystem\obj\Debug\net8.0\ref\SmartCampusSystem.dll

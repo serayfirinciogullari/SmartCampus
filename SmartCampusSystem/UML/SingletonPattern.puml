@@ -1,0 +1,61 @@
+@startuml SingletonPattern
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title Singleton Pattern — AppLogger
+
+package "Infrastructure.Logging" #FFE0E0 {
+
+    class AppLogger <<singleton>> {
+        -{static} _instance : Lazy<AppLogger>
+        -{field} _logs : List<LogEntry>
+        -{field} _syncLock : object
+
+        ' Private constructor — dışarıdan new yazılamaz
+        -AppLogger()
+
+        ' Tek erişim noktası
+        +{static} Instance : AppLogger <<get>>
+
+        ' Thread-safe operasyonlar
+        +Log(message: string) : void
+        +PrintAllLogs() : void
+        +GetLogs() : IReadOnlyList<LogEntry>
+    }
+
+    class LogEntry <<record>> {
+        +Timestamp : DateTime
+        +Message : string
+    }
+}
+
+AppLogger --> "  *" LogEntry : içerir
+
+AppLogger ..> AppLogger : "Instance\n(self-reference)"
+
+note right of AppLogger
+  Thread-Safe Singleton:
+
+  private static readonly Lazy<AppLogger> _instance =
+      new(() => new AppLogger(), isThreadSafe: true);
+
+  public static AppLogger Instance => _instance.Value;
+
+  ✔ Lazy<T>: İlk erişime kadar nesne üretilmez.
+  ✔ isThreadSafe: CLR garantisiyle tek örnek.
+  ✔ sealed class: Alt sınıf türetilemez.
+  ✔ private constructor: new AppLogger() yasak.
+  ✔ lock(_syncLock): Log() thread-safe.
+end note
+
+note bottom of AppLogger
+  Kullanım (tüm katmanlardan):
+
+    var logger = AppLogger.Instance;
+    logger.Log("Mesaj");
+
+  Her çağrıda AYNI nesne döner.
+  HashCode doğrulaması Program.cs'de yapılmıştır.
+end note
+
+@enduml

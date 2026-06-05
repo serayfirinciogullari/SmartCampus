@@ -1,0 +1,109 @@
+@startuml FactoryPattern
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title Factory Pattern — AnnouncementFactory & NotificationFactory
+
+' ── AnnouncementFactory ──────────────────────────────────────────────────────
+package "Announcement Factory" #EEDDFF {
+
+    class AnnouncementFactory <<static factory>> {
+        +{static} Create(type: AnnouncementType,\n        params: AnnouncementParameters) : IAnnouncement
+    }
+
+    interface IAnnouncement <<Product Interface>> {
+        +Title : string
+        +Type : string
+        +GetSummary() : string
+    }
+
+    abstract class BaseAnnouncement <<Abstract Product>> {
+        +{abstract} Type : string
+        +GetSummary() : string
+    }
+
+    class ExamAnnouncement <<ConcreteProduct>> {
+        +Type = "SINAV"
+    }
+
+    class EventAnnouncement <<ConcreteProduct>> {
+        +Type = "ETKİNLİK"
+    }
+
+    class FoodMenuAnnouncement <<ConcreteProduct>> {
+        +Type = "YEMEK MENÜSÜ"
+    }
+
+    class LibraryAnnouncement <<ConcreteProduct>> {
+        +Type = "KÜTÜPHANe"
+    }
+}
+
+' ── NotificationFactory ──────────────────────────────────────────────────────
+package "Notification Factory" #DDFFEE {
+
+    class NotificationFactory <<static factory>> {
+        +{static} Create(channel: string) : INotification
+    }
+
+    interface INotification <<Product Interface>> {
+        +NotificationType : string
+        +Send(recipient: string, message: string) : void
+    }
+
+    class EmailNotification <<ConcreteProduct>> {
+        +NotificationType = "EMAIL"
+    }
+
+    class SMSNotification <<ConcreteProduct>> {
+        +NotificationType = "SMS"
+    }
+
+    class PushNotification <<ConcreteProduct>> {
+        +NotificationType = "PUSH"
+    }
+}
+
+' Relationships
+BaseAnnouncement ..|> IAnnouncement
+ExamAnnouncement     --|> BaseAnnouncement
+EventAnnouncement    --|> BaseAnnouncement
+FoodMenuAnnouncement --|> BaseAnnouncement
+LibraryAnnouncement  --|> BaseAnnouncement
+
+AnnouncementFactory ..> ExamAnnouncement     : "AnnouncementType.Exam →"
+AnnouncementFactory ..> EventAnnouncement    : "AnnouncementType.Event →"
+AnnouncementFactory ..> FoodMenuAnnouncement : "AnnouncementType.FoodMenu →"
+AnnouncementFactory ..> LibraryAnnouncement  : "AnnouncementType.Library →"
+AnnouncementFactory ..|> IAnnouncement       : returns
+
+EmailNotification ..|> INotification
+SMSNotification   ..|> INotification
+PushNotification  ..|> INotification
+
+NotificationFactory ..> EmailNotification : "\"Email\" →"
+NotificationFactory ..> SMSNotification   : "\"SMS\" →"
+NotificationFactory ..> PushNotification  : "\"Push\" →"
+NotificationFactory ..|> INotification    : returns
+
+note right of AnnouncementFactory
+  Client kodu:
+  IAnnouncement ann =
+    AnnouncementFactory.Create(
+      AnnouncementType.Exam, params);
+
+  Somut sınıf adı hiç yazılmaz.
+  Factory, tipi switch-expression
+  ile seçer.
+end note
+
+note right of NotificationFactory
+  Client kodu:
+  INotification n =
+    NotificationFactory.Create("Email");
+
+  Kanal adı çalışma zamanında
+  belirlenir (observer tercihinden).
+end note
+
+@enduml
